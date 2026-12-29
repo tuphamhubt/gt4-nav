@@ -452,7 +452,8 @@ private struct NavBanner: View {
                         HStack(spacing: 16) {
                             TurnArrow(kind: state.next.kind, size: 48)
                             VStack(alignment: .leading, spacing: 0) {
-                                Text(Format.distance(state.distanceToNext)).font(.system(size: 40, weight: .bold)).monospacedDigit()
+                                Text(state.distanceToNext < 12 ? state.next.kind.phrase : Format.distance(state.distanceToNext))
+                                    .font(.system(size: 40, weight: .bold)).monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                                 Text(title(state.next)).font(.title3.weight(.semibold)).lineLimit(2).minimumScaleFactor(0.8)
                             }
                             Spacer(minLength: 0)

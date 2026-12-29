@@ -126,10 +126,10 @@ struct MapView: UIViewRepresentable {
                 if let here { camera.centerCoordinate = here.coordinate }
                 camera.pitch = 45
                 if let course = here?.course, course >= 0 { camera.heading = course }
-                camera.altitude = MLNAltitudeForZoomLevel(18, 45, camera.centerCoordinate.latitude, map.bounds.size)
-                map.setCamera(camera, withDuration: old == .navigate ? 0.3 : 0.8, animationTimingFunction: CAMediaTimingFunction(name: .easeInEaseOut)) {
-                    map.setUserTrackingMode(.followWithCourse, animated: true, completionHandler: nil)
-                }
+                camera.altitude = MLNAltitudeForZoomLevel(17, 45, camera.centerCoordinate.latitude, map.bounds.size)
+                // Nhảy thẳng tới, không chạy hiệu ứng: hiệu ứng bị vị trí GPS kế tiếp cắt ngang thì bản đồ kẹt ở mức phóng cũ
+                map.setCamera(camera, animated: false)
+                map.setUserTrackingMode(.followWithCourse, animated: false, completionHandler: nil)
             }
         }
 

@@ -23,12 +23,15 @@ enum Demo {
 
     @MainActor
     static func run(model: HomeModel) async {
-        guard let mode, mode == "preview" || mode == "nav" || mode == "arrive" else { return }
+        guard let mode, ["preview", "nav", "arrive", "long"].contains(mode) else { return }
         try? await Task.sleep(for: .seconds(2))
-        let near = mode == "arrive"
-        model.choose(near ? Place(name: "Nhà hát Thành phố", address: "Lam Sơn, TP. Hồ Chí Minh", point: GeoPoint(lat: 10.77660, lon: 106.70310))
-                          : Place(name: "Dinh Độc Lập", address: "135 Nam Kỳ Khởi Nghĩa, TP. Hồ Chí Minh", point: GeoPoint(lat: 10.77735, lon: 106.69555)),
-                     remember: false)
+        if mode == "long" {
+            model.choose(Place(name: "Sân bay Tân Sơn Nhất", address: "Trường Sơn, TP. Hồ Chí Minh", point: GeoPoint(lat: 10.81580, lon: 106.66400)), remember: false)
+        } else {
+            model.choose(mode == "arrive" ? Place(name: "Nhà hát Thành phố", address: "Lam Sơn, TP. Hồ Chí Minh", point: GeoPoint(lat: 10.77660, lon: 106.70310))
+                         : Place(name: "Dinh Độc Lập", address: "135 Nam Kỳ Khởi Nghĩa, TP. Hồ Chí Minh", point: GeoPoint(lat: 10.77735, lon: 106.69555)),
+                         remember: false)
+        }
         guard mode != "preview" else { return }
         for _ in 0..<60 where model.route == nil { try? await Task.sleep(for: .milliseconds(500)) }
         try? await Task.sleep(for: .seconds(2))

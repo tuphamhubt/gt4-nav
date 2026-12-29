@@ -10,7 +10,7 @@ enum WatchFrame {
         var m: [String: Any] = [
             "t": "nav",
             "k": state.next.kind.watchCode,
-            "d": Format.distance(state.distanceToNext),
+            "d": state.distanceToNext < 12 ? "Ngay" : Format.distance(state.distanceToNext),
             "p": state.next.kind.phrase,
             "s": short(state.next.street, 32),
             "r": Format.distance(state.remaining),

@@ -27,16 +27,13 @@ shot() { # tên, chế độ, các mốc giây
   done
 }
 shot home none 12
-shot preview preview 14
-shot nav nav 10 14 18 22
+shot long long 8 16 40 70
+shot nav nav 12
 xcrun simctl ui "$udid" appearance dark
-shot dark nav 14 20
+shot dark long 30
 xcrun simctl ui "$udid" appearance light
-shot settings settings 6
 shot search search 8
-shot watch watch 6
-shot arrive arrive 60
-shot watchlink watchlink 8
+shot settings settings 6
 # Còn chạy hay đã văng
 xcrun simctl spawn "$udid" launchctl list | grep gt4nav | tee shots/alive.txt
 cp ~/Library/Logs/DiagnosticReports/GT4Nav* shots/ 2>/dev/null
