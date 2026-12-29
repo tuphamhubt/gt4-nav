@@ -27,6 +27,7 @@ jobs:
         run: swift test
 
   build:
+    if: "!contains(github.event.head_commit.message, '[chụp]')"
     # Máy Intel: máy arm64 của GitHub hay hết chỗ, chờ 15 phút rồi bị huỷ
     runs-on: macos-15-intel
     steps:
@@ -64,7 +65,12 @@ jobs:
 
   screenshots:
     if: startsWith(github.ref, 'refs/heads/claude/')
-    runs-on: macos-26
+    # Máy arm64 hay hết chỗ: xin cả ba loại, loại nào có trước thì dùng
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-26, macos-15, macos-14]
+    runs-on: ${{ matrix.machine }}
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -75,4 +81,4 @@ jobs:
         run: ci/screenshots.sh
       - name: Gửi kết quả ra nhánh tạm
         if: always()
-        run: ci/push-output.sh screenshots shots
+        run: ci/push-output.sh screenshots-${{ matrix.machine }} shots
