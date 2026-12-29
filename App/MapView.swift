@@ -58,6 +58,13 @@ struct MapView: UIViewRepresentable {
 
         init(_ parent: MapView) { self.parent = parent }
 
+        /// Lần đầu có vị trí thì đưa bản đồ về đó. Vị trí có thể đến trước khi bản đồ kịp hiện lên.
+        private func centerIfNeeded() {
+            guard !hasCentered, let map, map.bounds.width > 0, map.userLocation?.location != nil, let applied else { return }
+            hasCentered = true
+            if applied.mode == .browse && applied.follows { moveCamera(applied, from: nil) }
+        }
+
         func apply(_ scene: MapScene, route: Route?, bottomInset: CGFloat) {
             guard let map else { return }
             let old = applied
@@ -84,6 +91,7 @@ struct MapView: UIViewRepresentable {
                 || (scene.mode == .preview && old?.destination != scene.destination) {
                 moveCamera(scene, from: old?.mode)
             }
+            centerIfNeeded()
         }
 
         private func moveCamera(_ scene: MapScene, from old: MapScene.Mode?) {
@@ -100,7 +108,8 @@ struct MapView: UIViewRepresentable {
             case .preview:
                 map.setUserTrackingMode(.none, animated: false, completionHandler: nil)
                 if let route {
-                    let coordinates = route.points.map(\.coordinate)
+                    // Điểm đến có thể nằm lùi vào trong so với mặt đường, nên tính cả nó vào khung nhìn
+                    let coordinates = route.points.map(\.coordinate) + [scene.destination?.coordinate].compactMap { $0 }
                     map.direction = 0
                     let insets = UIEdgeInsets(top: 120, left: 44, bottom: appliedInset + 36, right: 44)
                     coordinates.withUnsafeBufferPointer { buffer in
@@ -172,6 +181,9 @@ struct MapView: UIViewRepresentable {
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             drawRoute(style)
             preferVietnameseLabels(style)
+            // Trạm xe buýt dày đặc che hết tên đường
+            style.layer(withIdentifier: "poi_transit")?.isVisible = false
+            centerIfNeeded()
         }
 
         /// OpenStreetMap có cả tên tiếng Anh; ưu tiên tên gốc tiếng Việt.
@@ -188,9 +200,7 @@ struct MapView: UIViewRepresentable {
         }
 
         func mapView(_ mapView: MLNMapView, didUpdate userLocation: MLNUserLocation?) {
-            guard !hasCentered, userLocation?.location != nil, let applied, applied.mode == .browse, applied.follows else { return }
-            hasCentered = true
-            moveCamera(applied, from: nil)
+            centerIfNeeded()
         }
 
         func mapView(_ mapView: MLNMapView, didChange mode: MLNUserTrackingMode, animated: Bool) {

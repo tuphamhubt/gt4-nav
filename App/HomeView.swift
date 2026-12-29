@@ -217,6 +217,9 @@ struct HomeView: View {
             switch Demo.mode {
             case "settings": showsSettings = true
             case "watch": showsWatch = true
+            case "watchlink":
+                WatchCenter.shared.activate()
+                showsWatch = true
             case "search":
                 isSearchOpen = true
                 try? await Task.sleep(for: .seconds(1))
@@ -289,7 +292,11 @@ struct HomeView: View {
         } else if let destination = model.destination {
             PreviewCard(model: model, destination: destination) { simulate in
                 guard let route = model.route else { return }
-                navigator.start(route: route, to: destination, simulate: simulate)
+                Task {
+                    // Hỏi quyền thông báo trước khi lăn bánh, đừng để hộp thoại che bản đồ lúc đang đi
+                    if Demo.mode == nil { await Alerts.shared.requestPermission() }
+                    navigator.start(route: route, to: destination, simulate: simulate)
+                }
             }
         } else if location.isDenied {
             Text("App chưa được phép dùng vị trí. Mở Cài đặt iPhone → GT4 Nav → Vị trí → Khi dùng ứng dụng.")
@@ -322,6 +329,16 @@ struct HomeView: View {
     }
 }
 
+/// Nền bo góc trên, phủ xuống tận mép dưới màn hình.
+private struct BottomCard: View {
+    var body: some View {
+        UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22)
+            .fill(.background)
+            .shadow(color: .black.opacity(0.14), radius: 10, y: -2)
+            .ignoresSafeArea(edges: .bottom)
+    }
+}
+
 struct RoundButton: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -337,13 +354,13 @@ struct RoundButton: ButtonStyle {
 private struct WatchBadge: View {
     var link: WatchLink?
     var body: some View {
-        if let link { Live(link: link) } else { Image(systemName: "applewatch.side.right") }
+        if let link { Live(link: link) } else { Image(systemName: "applewatch") }
     }
 
     private struct Live: View {
         @ObservedObject var link: WatchLink
         var body: some View {
-            Image(systemName: "applewatch.side.right")
+            Image(systemName: "applewatch")
                 .overlay(alignment: .topTrailing) {
                     Circle().fill(link.isPaired ? .green : .orange).frame(width: 9, height: 9).offset(x: 4, y: -3)
                 }
@@ -398,9 +415,7 @@ private struct PreviewCard: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background, in: UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22))
-        .background(alignment: .bottom) { Rectangle().fill(.background).frame(height: 60).offset(y: 60) }
-        .shadow(color: .black.opacity(0.12), radius: 10, y: -2)
+        .background { BottomCard() }
     }
 }
 
@@ -502,9 +517,7 @@ private struct NavFooter: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.background, in: UnevenRoundedRectangle(topLeadingRadius: 22, topTrailingRadius: 22))
-        .background(alignment: .bottom) { Rectangle().fill(.background).frame(height: 60).offset(y: 60) }
-        .shadow(color: .black.opacity(0.12), radius: 10, y: -2)
+        .background { BottomCard() }
     }
 }
 

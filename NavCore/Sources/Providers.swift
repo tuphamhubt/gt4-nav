@@ -167,6 +167,8 @@ enum OpenMap {
         var parts = URLComponents(string: "https://photon.komoot.io/api/")
         // Khung tìm kiếm phần đất liền và ven bờ, để không ra kết quả ở xa
         var items = [URLQueryItem(name: "q", value: text), URLQueryItem(name: "limit", value: "10"),
+                     // Tên gốc tiếng Việt, không theo ngôn ngữ của máy
+                     URLQueryItem(name: "lang", value: "default"),
                      URLQueryItem(name: "bbox", value: "102.0,8.0,110.0,23.5")]
         if let near {
             items.append(URLQueryItem(name: "lat", value: "\(near.lat)"))

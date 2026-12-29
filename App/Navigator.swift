@@ -43,7 +43,6 @@ final class Navigator: ObservableObject {
         // Chạy thử cũng giữ GPS chạy nền, nhờ vậy khoá máy vẫn thấy được thông báo trên đồng hồ
         location.setNavigating(true)
         UIApplication.shared.isIdleTimerDisabled = AppSettings.shared.keepsScreenOn
-        Task { await Alerts.shared.requestPermission() }
         if simulate { runSimulation(route) } else if let last = location.last { receive(last) }
     }
 
