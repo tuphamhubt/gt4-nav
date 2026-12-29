@@ -168,7 +168,7 @@ struct HomeView: View {
            let url = URL(string: "https://maps.vietmap.vn/api/maps/raster/styles.json?apikey=\(settings.tilemapKeyTrimmed.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? "")") {
             return url
         }
-        return URL(string: "https://tiles.openfreemap.org/styles/\(colorScheme == .dark ? "dark" : "liberty")")!
+        return URL(string: "https://tiles.openfreemap.org/styles/\(colorScheme == .dark ? "fiord" : "liberty")")!
     }
 
     var body: some View {

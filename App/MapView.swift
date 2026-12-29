@@ -126,7 +126,7 @@ struct MapView: UIViewRepresentable {
                 if let here { camera.centerCoordinate = here.coordinate }
                 camera.pitch = 45
                 if let course = here?.course, course >= 0 { camera.heading = course }
-                camera.altitude = MLNAltitudeForZoomLevel(17, 45, camera.centerCoordinate.latitude, map.bounds.size)
+                camera.altitude = MLNAltitudeForZoomLevel(18, 45, camera.centerCoordinate.latitude, map.bounds.size)
                 map.setCamera(camera, withDuration: old == .navigate ? 0.3 : 0.8, animationTimingFunction: CAMediaTimingFunction(name: .easeInEaseOut)) {
                     map.setUserTrackingMode(.followWithCourse, animated: true, completionHandler: nil)
                 }
@@ -166,10 +166,10 @@ struct MapView: UIViewRepresentable {
             }
             let casing = layer("gt4-route-casing", UIColor(red: 0.05, green: 0.28, blue: 0.63, alpha: 1), [10: 6, 14: 9, 18: 18])
             let fill = layer("gt4-route", UIColor(red: 0.18, green: 0.52, blue: 0.98, alpha: 1), [10: 4, 14: 6, 18: 13])
-            // Đặt dưới tên đường để vẫn đọc được chữ
-            if let firstLabel = style.layers.first(where: { $0 is MLNSymbolStyleLayer }) {
-                style.insertLayer(casing, below: firstLabel)
-                style.insertLayer(fill, below: firstLabel)
+            // Nằm trên mọi con đường nhưng dưới tên đường, để vẫn đọc được chữ
+            if let lastRoad = style.layers.last(where: { $0 is MLNLineStyleLayer }) {
+                style.insertLayer(casing, above: lastRoad)
+                style.insertLayer(fill, above: casing)
             } else {
                 style.addLayer(casing)
                 style.addLayer(fill)
@@ -181,9 +181,17 @@ struct MapView: UIViewRepresentable {
         func mapView(_ mapView: MLNMapView, didFinishLoading style: MLNStyle) {
             drawRoute(style)
             preferVietnameseLabels(style)
-            // Trạm xe buýt dày đặc che hết tên đường
-            style.layer(withIdentifier: "poi_transit")?.isVisible = false
+            hideBusStops(style)
             centerIfNeeded()
+        }
+
+        /// Trạm xe buýt dày đặc che hết tên đường, người đi xe máy không cần.
+        private func hideBusStops(_ style: MLNStyle) {
+            style.layer(withIdentifier: "poi_transit")?.isVisible = false
+            let notBus = NSPredicate(mglJSONObject: ["!=", ["get", "class"], "bus"] as [Any])
+            for case let layer as MLNSymbolStyleLayer in style.layers where layer.identifier.hasPrefix("poi_r") {
+                layer.predicate = layer.predicate.map { NSCompoundPredicate(andPredicateWithSubpredicates: [$0, notBus]) } ?? notBus
+            }
         }
 
         /// OpenStreetMap có cả tên tiếng Anh; ưu tiên tên gốc tiếng Việt.

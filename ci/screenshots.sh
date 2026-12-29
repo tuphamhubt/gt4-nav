@@ -28,19 +28,15 @@ shot() { # tên, chế độ, các mốc giây
 }
 shot home none 12
 shot preview preview 14
-shot nav nav 16 24 32 40 60
+shot nav nav 10 14 18 22
 xcrun simctl ui "$udid" appearance dark
-shot dark nav 18 30
+shot dark nav 14 20
 xcrun simctl ui "$udid" appearance light
 shot settings settings 6
 shot search search 8
 shot watch watch 6
-shot arrive arrive 110
+shot arrive arrive 60
 shot watchlink watchlink 8
-# Máy chủ VIETMAP trả lời thế nào khi key sai (để app báo đúng lỗi)
-for path in "autocomplete/v4?text=ho%20guom" "route/v4?point=10.779,106.699&point=10.777,106.695&vehicle=motorcycle"; do
-  curl -s -m 15 -w '\nHTTP %{http_code}\n' "https://maps.vietmap.vn/api/$path&apikey=khong-hop-le" | head -c 600
-done > shots/vietmap.txt
 # Còn chạy hay đã văng
 xcrun simctl spawn "$udid" launchctl list | grep gt4nav | tee shots/alive.txt
 cp ~/Library/Logs/DiagnosticReports/GT4Nav* shots/ 2>/dev/null
