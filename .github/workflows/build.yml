@@ -64,7 +64,11 @@ jobs:
 
   screenshots:
     if: startsWith(github.ref, 'refs/heads/claude/')
-    runs-on: macos-15
+    strategy:
+      fail-fast: false
+      matrix:
+        machine: [macos-26, macos-15-intel]
+    runs-on: ${{ matrix.machine }}
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
@@ -75,4 +79,4 @@ jobs:
         run: ci/screenshots.sh
       - name: Gửi kết quả ra nhánh tạm
         if: always()
-        run: ci/push-output.sh screenshots shots
+        run: ci/push-output.sh screenshots-${{ matrix.machine }} shots
