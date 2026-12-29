@@ -1,0 +1,17 @@
+# Không bao giờ đưa key, chứng chỉ hay app đã ký lên đây
+*.p12
+*.p7b
+*.cer
+*.csr
+*.jks
+*.bin
+password.txt
+signing/
+
+.build/
+build/
+DerivedData/
+GT4Nav.xcodeproj/
+App/Info.plist
+xcuserdata/
+.DS_Store

@@ -1,0 +1,76 @@
+# Tạo file GT4Nav.ipa CHƯA KÝ trên máy Mac của GitHub. Ký và cài bằng Sideloadly trên Windows.
+# Không dùng Apple ID, chứng chỉ hay API key nào ở đây.
+name: Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "claude/**"]
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  test:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test phần tính đường
+        run: swift test
+
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - name: Tạo dự án Xcode
+        run: |
+          xcodebuild -version
+          brew install xcodegen
+          xcodegen generate
+      - name: Build cho iPhone
+        run: |
+          set -o pipefail
+          mkdir -p out
+          xcodebuild -project GT4Nav.xcodeproj -scheme GT4Nav -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > out/build.log 2>&1 \
+            || { grep -E "error:|BUILD FAILED" out/build.log | sort -u | head -60 | tee out/errors.txt; exit 1; }
+          grep -E "warning:" out/build.log | grep -E "/App/|/NavCore/" | sort -u | head -40 > out/warnings.txt || true
+      - name: Đóng gói .ipa
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/GT4Nav.app Payload/
+          zip -qry out/GT4Nav.ipa Payload
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GT4Nav-ipa
+          path: out/GT4Nav.ipa
+      - name: Gửi kết quả ra nhánh tạm
+        if: always() && startsWith(github.ref, 'refs/heads/claude/')
+        run: ci/push-output.sh build out/errors.txt out/warnings.txt out/GT4Nav.ipa
+
+  screenshots:
+    if: startsWith(github.ref, 'refs/heads/claude/')
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - run: brew install xcodegen && xcodegen generate
+      - name: Chạy trên iPhone ảo và chụp màn hình
+        run: ci/screenshots.sh
+      - name: Gửi kết quả ra nhánh tạm
+        if: always()
+        run: ci/push-output.sh screenshots shots
