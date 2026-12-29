@@ -19,14 +19,16 @@ env:
 
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: ubuntu-latest
+    container: swift:6.0
     steps:
       - uses: actions/checkout@v4
       - name: Test phần tính đường
         run: swift test
 
   build:
-    runs-on: macos-15
+    # Máy Intel: máy arm64 của GitHub hay hết chỗ, chờ 15 phút rồi bị huỷ
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
       - uses: maxim-lobanov/setup-xcode@v1
